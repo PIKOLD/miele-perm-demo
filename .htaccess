@@ -30,3 +30,10 @@ RedirectMatch 404 ^/api/lib\.php$
     Header always set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# 29.11: www.miele-perm.ru → miele-perm.ru, чтобы поисковики не видели две копии сайта
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.miele-perm\.ru$ [NC]
+  RewriteRule ^(.*)$ https://miele-perm.ru/$1 [R=301,L]
+</IfModule>
