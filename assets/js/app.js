@@ -130,7 +130,7 @@
       return [SALE].concat(out);
     }
     function categoryPage(c) {
-      return ['Стиральные машины', 'Сушильные машины', 'Варочные поверхности'].indexOf(c) >= 0;
+      return cats.indexOf(c) >= 0;   /* 05.12: у каждого раздела своя страница — её видят поисковики */
     }
     function folder(c) {
       var n = c === SETS ? kits.length + kitGoods.length : inCat(c).length, pic, cls = '';

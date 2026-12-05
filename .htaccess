@@ -17,7 +17,7 @@ RedirectMatch 404 ^/tools(/|$)
 </IfModule>
 
 # Служебный файл серверной части напрямую не открывается
-RedirectMatch 404 ^/api/lib\.php$
+RedirectMatch 404 ^/api/(lib|seo)\.php$
 
 # Политика безопасности содержимого: скрипты, стили, шрифты и картинки — только со своего сайта
 <IfModule mod_headers.c>
@@ -36,4 +36,9 @@ RedirectMatch 404 ^/api/lib\.php$
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^www\.miele-perm\.ru$ [NC]
   RewriteRule ^(.*)$ https://miele-perm.ru/$1 [R=301,L]
+
+  # 05.12: для поисковиков карточки товаров и карта сайта собираются на сервере из каталога.
+  # Адреса прежние: product.html?id=… отдаёт product.php, sitemap.xml — sitemap.php
+  RewriteRule ^product\.html$ product.php [L]
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
 </IfModule>
