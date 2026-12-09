@@ -1,6 +1,8 @@
 # Настройки веб-сервера хостинга (Apache). На GitHub Pages этот файл не действует.
 Options -Indexes
 AddDefaultCharset UTF-8
+AddType image/x-icon .ico
+AddType application/manifest+json .webmanifest
 
 # Служебные файлы и папки не отдаются посетителям
 RedirectMatch 404 ^/\.git
