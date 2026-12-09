@@ -38,6 +38,21 @@
     document.querySelectorAll('[data-cart-n]').forEach(function (el) { el.textContent = n; el.hidden = !n; });
   }
 
+  /* ---------- Яндекс Метрика: грузится только после согласия посетителя (политика, раздел 4) ---------- */
+  var YM_ID = 114984253;
+  function metrika() {
+    if (!YM_ID || window.ym || /kabinet\.html$/.test(location.pathname)) return;
+    window.ym = function () { (window.ym.a = window.ym.a || []).push(arguments); }; window.ym.l = +new Date();
+    var sc = document.createElement('script'); sc.async = true; sc.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + YM_ID; document.head.appendChild(sc);
+    window.ym(YM_ID, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, ecommerce: false });
+  }
+  function goal(name) { try { if (window.ym && YM_ID) window.ym(YM_ID, 'reachGoal', name); } catch (e) {} }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href');
+    if (/^tel:/.test(h)) goal('phone'); else if (/wa\.me|whatsapp/i.test(h)) goal('whatsapp'); else if (/t\.me\//.test(h)) goal('telegram');
+  });
+
   /* ---------- Шапка, подвал, cookie ---------- */
   function layout() {
     var home = $('body').dataset.page === 'home' ? '' : 'index.html';
@@ -69,7 +84,7 @@
         '<p>© ' + new Date().getFullYear() + ' Шоурум Miele, Пермь. ООО «ВАТЕКС», ИНН 5906178610, ОГРН 1235900021279.</p>' +
         '<p>Информация на сайте носит справочный характер и не является публичной офертой (ст. 437 ГК РФ). Наличие, цены и характеристики уточняйте у консультантов шоурума. Miele — зарегистрированный товарный знак Miele &amp; Cie. KG.</p>' +
       '</div></div></footer>' +
-      '<div class="ck" role="region" aria-label="Уведомление о cookie"><p>Сайт использует только технические файлы cookie и локальное хранилище — они нужны для его работы. <a href="privacy.html#cookies">Подробнее</a></p><button type="button">Понятно</button></div>';
+      '<div class="ck" role="region" aria-label="Уведомление о cookie"><p>Мы используем технические файлы cookie для работы сайта, а с вашего согласия — Яндекс Метрику, чтобы понимать, чем пользуются посетители. <a href="privacy.html#cookies">Подробнее</a></p><div class="ck__btns"><button type="button" data-ck="all">Принять</button><button type="button" data-ck="tech" class="ck__min">Только необходимые</button></div></div>';
 
     var burger = $('.burger'), mnav = $('#mnav');
     function toggle(open) { burger.setAttribute('aria-expanded', open ? 'true' : 'false'); mnav.classList.toggle('on', open); document.body.style.overflow = open ? 'hidden' : ''; }
@@ -77,10 +92,17 @@
     mnav.addEventListener('click', function (e) { if (e.target.closest('a')) toggle(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 
-    var ck = $('.ck'), seen = false;
-    try { seen = localStorage.getItem('mp.ck') === '1'; } catch (e) {}
-    if (!seen) ck.classList.add('on');
-    $('button', ck).addEventListener('click', function () { ck.classList.remove('on'); try { localStorage.setItem('mp.ck', '1'); } catch (e) {} });
+    /* Cookie: 'all' — согласие на Метрику, 'tech' — только необходимые. Старое значение '1' (до Метрики) спрашиваем заново */
+    var ck = $('.ck'), choice = null;
+    try { choice = localStorage.getItem('mp.ck'); } catch (e) {}
+    if (choice === 'all') metrika();
+    else if (choice !== 'tech') ck.classList.add('on');
+    ck.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-ck]'); if (!b) return;
+      ck.classList.remove('on');
+      try { localStorage.setItem('mp.ck', b.dataset.ck); } catch (er) {}
+      if (b.dataset.ck === 'all') metrika();
+    });
     cartCount();
   }
 
@@ -284,6 +306,7 @@
           btn.insertAdjacentHTML('beforebegin', '<p class="form__err" role="alert">' + esc(S.lastError || 'Заявка не отправилась. Проверьте интернет и попробуйте ещё раз') + '. Или позвоните: ' + esc(cfg.phone) + '.</p>');
           return;
         }
+        goal('lead');
         box.innerHTML = '<div class="done" role="status" tabindex="-1"><h3>Заявка принята</h3><p>Спасибо, ' + esc(who) + '. Перезвоним в рабочее время: ' + esc(cfg.hours) + '.</p>' + '</div>';
         $('.done', box).focus();
       });
