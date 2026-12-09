@@ -43,4 +43,6 @@ RedirectMatch 404 ^/api/(lib|seo)\.php$
   # Адреса прежние: product.html?id=… отдаёт product.php, sitemap.xml — sitemap.php
   RewriteRule ^product\.html$ product.php [L]
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  # 09.12: товарный фид для Яндекса (Вебмастер → «Товары и цены»)
+  RewriteRule ^yml\.xml$ feed.php [L]
 </IfModule>
